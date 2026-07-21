@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>FlyTime</title>
+  <meta name="description" content="Calcul hors ligne du temps de vol et du temps bloc">
+  <meta name="theme-color" content="#0B1220">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FlyTime">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { height: 100%; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #0B1220;
+      color: #E2E8F0;
+      font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    }
+    header {
+      text-align: center;
+      padding: 8px 0 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      color: #64748B;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 26rem;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+    .fields { display: flex; flex-direction: column; gap: 7px; }
+    .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: #111A2E;
+      border: 1.5px solid #1E293B;
+      border-radius: 14px;
+      padding: 7px 16px;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    .field.active { border-color: #38BDF8; background: #12203A; }
+    .flabel {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #94A3B8;
+    }
+    .field.active .flabel { color: #38BDF8; }
+    .digits {
+      font-size: 1.9rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .slot { display: inline-block; width: 1.18ch; text-align: center; }
+    .slot.ph { color: #64748B; }
+    .colon { color: #64748B; }
+    .field.armed .digits { opacity: 0.45; }
+    .field.invalid .digits { color: #F87171; }
+    .results {
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #0E1730;
+      border-radius: 14px;
+      padding: 10px 16px;
+    }
+    .result {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .rlabel {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #94A3B8;
+    }
+    .rhm {
+      font-size: 1.45rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .rdec {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #38BDF8;
+      min-width: 4ch;
+      text-align: right;
+    }
+    .warn { color: #FBBF24; font-size: 0.78rem; text-align: center; }
+    .keypad {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    }
+    .key {
+      height: clamp(52px, 8.5vh, 68px);
+      border: none;
+      border-radius: 14px;
+      background: #1E293B;
+      color: #E2E8F0;
+      font-family: inherit;
+      font-size: 1.7rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .key:active, .key.pressed { background: #334155; }
+    .key-back { font-size: 1.35rem; color: #94A3B8; }
+    .key-clear { color: #F87171; }
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(96px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #334155;
+      color: #E2E8F0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>FLYTIME</header>
+  <main>
+    <div class="fields">
+      <button class="field" type="button" data-field="start" aria-label="Start — mise en route">
+        <span class="flabel">START</span>
+        <span class="digits"><span class="slot"></span><span class="slot"></span><span class="colon">:</span><span class="slot"></span><span class="slot"></span></span>
+      </button>
+      <button class="field" type="button" data-field="takeoff" aria-label="Take off — décollage">
+        <span class="flabel">T/O</span>
+        <span class="digits"><span class="slot"></span><span class="slot"></span><span class="colon">:</span><span class="slot"></span><span class="slot"></span></span>
+      </button>
+      <button class="field" type="button" data-field="landing" aria-label="Landing — atterrissage">
+        <span class="flabel">LDG</span>
+        <span class="digits"><span class="slot"></span><span class="slot"></span><span class="colon">:</span><span class="slot"></span><span class="slot"></span></span>
+      </button>
+      <button class="field" type="button" data-field="off" aria-label="Off — arrêt moteur">
+        <span class="flabel">OFF</span>
+        <span class="digits"><span class="slot"></span><span class="slot"></span><span class="colon">:</span><span class="slot"></span><span class="slot"></span></span>
+      </button>
+    </div>
+    <div class="results" aria-live="polite">
+      <div class="result">
+        <span class="rlabel">FLIGHT</span>
+        <span class="rhm" id="flight-hm">–:––</span>
+        <span class="rdec" id="flight-dec">–.–</span>
+      </div>
+      <div class="result">
+        <span class="rlabel">BLOCK</span>
+        <span class="rhm" id="block-hm">–:––</span>
+        <span class="rdec" id="block-dec">–.–</span>
+      </div>
+      <div class="warn" id="warn" hidden>⚠︎ Séquence incohérente — vérifier les heures</div>
+    </div>
+    <div class="keypad">
+      <button class="key" type="button" data-key="1">1</button>
+      <button class="key" type="button" data-key="2">2</button>
+      <button class="key" type="button" data-key="3">3</button>
+      <button class="key" type="button" data-key="4">4</button>
+      <button class="key" type="button" data-key="5">5</button>
+      <button class="key" type="button" data-key="6">6</button>
+      <button class="key" type="button" data-key="7">7</button>
+      <button class="key" type="button" data-key="8">8</button>
+      <button class="key" type="button" data-key="9">9</button>
+      <button class="key key-back" type="button" data-key="back" aria-label="Effacer le dernier chiffre">⌫</button>
+      <button class="key" type="button" data-key="0">0</button>
+      <button class="key key-clear" type="button" data-key="clear" aria-label="Tout effacer (appui long)">C</button>
+    </div>
+  </main>
+  <div id="toast" role="status"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
