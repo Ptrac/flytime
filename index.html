@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>FlyTime</title>
-  <meta name="description" content="Calcul hors ligne du temps de vol et du temps bloc">
+  <meta name="description" content="Offline flight time and block time calculator">
   <meta name="theme-color" content="#0B1220">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png">
@@ -160,19 +160,19 @@
   <header>FLYTIME</header>
   <main>
     <div class="fields">
-      <button class="field" type="button" data-field="start" aria-label="Start — mise en route">
+      <button class="field" type="button" data-field="start" aria-label="Start — engine start">
         <span class="flabel">START</span>
         <span class="digits"><span class="slot"></span><span class="slot"></span><span class="colon">:</span><span class="slot"></span><span class="slot"></span></span>
       </button>
-      <button class="field" type="button" data-field="takeoff" aria-label="Take off — décollage">
+      <button class="field" type="button" data-field="takeoff" aria-label="Take off — liftoff">
         <span class="flabel">T/O</span>
         <span class="digits"><span class="slot"></span><span class="slot"></span><span class="colon">:</span><span class="slot"></span><span class="slot"></span></span>
       </button>
-      <button class="field" type="button" data-field="landing" aria-label="Landing — atterrissage">
+      <button class="field" type="button" data-field="landing" aria-label="Landing — touchdown">
         <span class="flabel">LDG</span>
         <span class="digits"><span class="slot"></span><span class="slot"></span><span class="colon">:</span><span class="slot"></span><span class="slot"></span></span>
       </button>
-      <button class="field" type="button" data-field="off" aria-label="Off — arrêt moteur">
+      <button class="field" type="button" data-field="off" aria-label="Off — engine shutdown">
         <span class="flabel">OFF</span>
         <span class="digits"><span class="slot"></span><span class="slot"></span><span class="colon">:</span><span class="slot"></span><span class="slot"></span></span>
       </button>
@@ -188,7 +188,7 @@
         <span class="rhm" id="block-hm">–:––</span>
         <span class="rdec" id="block-dec">–.–</span>
       </div>
-      <div class="warn" id="warn" hidden>⚠︎ Séquence incohérente — vérifier les heures</div>
+      <div class="warn" id="warn" hidden>⚠︎ Inconsistent sequence — check the times</div>
     </div>
     <div class="keypad">
       <button class="key" type="button" data-key="1">1</button>
@@ -200,9 +200,9 @@
       <button class="key" type="button" data-key="7">7</button>
       <button class="key" type="button" data-key="8">8</button>
       <button class="key" type="button" data-key="9">9</button>
-      <button class="key key-back" type="button" data-key="back" aria-label="Effacer le dernier chiffre">⌫</button>
+      <button class="key key-back" type="button" data-key="back" aria-label="Delete last digit">⌫</button>
       <button class="key" type="button" data-key="0">0</button>
-      <button class="key key-clear" type="button" data-key="clear" aria-label="Tout effacer (appui long)">C</button>
+      <button class="key key-clear" type="button" data-key="clear" aria-label="Clear all (long press)">C</button>
     </div>
   </main>
   <div id="toast" role="status"></div>

@@ -1,10 +1,10 @@
 import { computeTimes, fmtHM, fmtDecimal, FIELDS as ORDER } from './flighttime.js';
 
 const LABELS = {
-  start: 'Start — mise en route',
-  takeoff: 'Take off — décollage',
-  landing: 'Landing — atterrissage',
-  off: 'Off — arrêt moteur',
+  start: 'Start — engine start',
+  takeoff: 'Take off — liftoff',
+  landing: 'Landing — touchdown',
+  off: 'Off — engine shutdown',
 };
 const STORAGE_KEY = 'flytime.v1';
 const HOLD_MS = 600;
@@ -117,9 +117,9 @@ for (const f of ORDER) {
 const warnEl = document.getElementById('warn');
 
 function fieldDesc(buf, invalid) {
-  if (buf.length === 0) return 'vide';
-  if (buf.length < 4) return `saisie partielle ${buf.split('').join(' ')}`;
-  return `${buf.slice(0, 2)}:${buf.slice(2)}${invalid ? ', heure invalide' : ''}`;
+  if (buf.length === 0) return 'empty';
+  if (buf.length < 4) return `partial entry ${buf.split('').join(' ')}`;
+  return `${buf.slice(0, 2)}:${buf.slice(2)}${invalid ? ', invalid time' : ''}`;
 }
 
 function setResult(name, min) {
@@ -203,7 +203,7 @@ clearBtn.addEventListener('pointerup', (e) => {
   clearTimeout(holdTimer);
   if (!e.isPrimary || !cPressed) return;
   cPressed = false;
-  if (!held) toast('Maintenir C pour tout effacer');
+  if (!held) toast('Hold C to clear all');
 });
 const abortHold = () => {
   clearTimeout(holdTimer);
@@ -224,7 +224,7 @@ clearBtn.addEventListener('click', () => {
     clearAll();
   } else {
     kbClearArmed = true;
-    toast('Activer à nouveau pour tout effacer');
+    toast('Activate again to clear all');
     setTimeout(() => {
       kbClearArmed = false;
     }, 1600);
@@ -247,15 +247,15 @@ if ('serviceWorker' in navigator) {
       const sw = reg.installing || reg.waiting || reg.active;
       if (!sw) return;
       if (sw.state === 'activated') {
-        toast('Disponible hors ligne ✓');
+        toast('Available offline ✓');
         return;
       }
       sw.addEventListener('statechange', () => {
-        if (sw.state === 'activated') toast('Disponible hors ligne ✓');
-        if (sw.state === 'redundant') toast('Hors ligne non activé — rouvrir en ligne');
+        if (sw.state === 'activated') toast('Available offline ✓');
+        if (sw.state === 'redundant') toast('Offline not enabled — reopen online');
       });
     })
     .catch(() => {
-      toast('Hors ligne non activé — rouvrir en ligne');
+      toast('Offline not enabled — reopen online');
     });
 }

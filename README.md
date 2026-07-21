@@ -1,34 +1,33 @@
 # FlyTime
 
-Calculateur **hors ligne** de temps de vol et de temps bloc, pensé pour une saisie
-ultra-rapide sur iPhone (PWA installable, zéro dépendance).
+**Offline** flight time and block time calculator, built for ultra-fast entry on
+iPhone (installable PWA, zero dependencies).
 
 - **Flight time** = Landing − Take off · **Block time** = Off − Start
-- Saisie `HHMM` au keypad : 16 taps pour les 4 heures, passage automatique de champ
-- Résultats en `h:mm` et en dixièmes d'heure (convention carnet de vol)
-- Gère le passage minuit ; fonctionne en mode avion une fois installée
+- `HHMM` entry on a keypad: 16 taps for the four times, with auto-advance between fields
+- Results in `h:mm` and in decimal tenths of an hour (logbook convention)
+- Handles the midnight rollover; works in airplane mode once installed
 
-## Installation sur iPhone
+## Install on iPhone
 
-1. Ouvrir <https://ptrac.github.io/flytime/> dans Safari
-2. Partager → « Sur l'écran d'accueil »
-3. **Ouvrir l'app une première fois en restant en ligne** — l'app installée a son
-   propre cache, séparé de Safari ; le message « Disponible hors ligne ✓ »
-   confirme que c'est prêt
-4. Elle fonctionne ensuite entièrement hors ligne, mode avion compris
+1. Open <https://ptrac.github.io/flytime/> in Safari
+2. Share → "Add to Home Screen"
+3. **Launch the app once while still online** — the installed app keeps its own
+   cache, separate from Safari; an "available offline" confirmation tells you it's ready
+4. From then on it works fully offline, airplane mode included
 
-## Développement
+## Development
 
-Aucune dépendance. Node ≥ 18 pour les tests.
+No dependencies. Node ≥ 18 for the tests.
 
 ```bash
-node --test                       # tests du module de calcul
-node tools/gen-icons.mjs          # régénère les icônes PNG
-python3 -m http.server -d . 8000  # essai local
+node --test                       # unit tests for the time-math module
+node tools/gen-icons.mjs          # regenerate the PNG icons
+python3 -m http.server -d . 8000  # local preview
 ```
 
-Déploiement : GitHub Pages sert la branche `main` (racine). Un merge dans `main`
-met l'app en ligne ; incrémenter `CACHE` dans `sw.js` à chaque release pour
-invalider le cache hors ligne des clients.
+Deployment: GitHub Pages serves the `main` branch (root). Merging into `main`
+publishes the app; bump `CACHE` in `sw.js` on every release to invalidate the
+clients' offline cache.
 
-Voir [docs/plan.md](docs/plan.md) pour le plan produit.
+See [docs/plan.md](docs/plan.md) for the product plan (in French).
