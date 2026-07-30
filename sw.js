@@ -1,6 +1,6 @@
 // FlyTime service worker — cache-first so the app works fully offline.
 // Bump CACHE on every release to push the new version to installed clients.
-const CACHE = 'flytime-v1';
+const CACHE = 'flytime-v2';
 const ASSETS = [
   './',
   './index.html',
